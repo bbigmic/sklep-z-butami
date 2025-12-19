@@ -19,6 +19,8 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   orders        Order[]
+
+  @@map("User")
 }
 
 model Product {
@@ -34,6 +36,8 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   orderItems  OrderItem[]
+
+  @@map("Product")
 }
 
 model Order {
@@ -45,6 +49,8 @@ model Order {
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
   items      OrderItem[]
+
+  @@map("Order")
 }
 
 model OrderItem {
@@ -56,6 +62,8 @@ model OrderItem {
   quantity  Int
   price     Float
   createdAt DateTime @default(now())
+
+  @@map("OrderItem")
 }
 
 
