@@ -21,7 +21,7 @@ Platforma e-commerce do sprzedaży butów zbudowana w Next.js 14 z TypeScript, z
 - **Prisma** (ORM)
 - **NextAuth.js** (Autoryzacja)
 - **Tailwind CSS** (Stylowanie)
-- **SQLite** (Baza danych)
+- **PostgreSQL** (Baza danych - wymagana dla produkcji/Vercel)
 
 ## Instalacja
 
@@ -37,10 +37,12 @@ cp .env.example .env
 
 Edytuj plik `.env` i ustaw:
 ```
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://user:password@localhost:5432/dbname"
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="twoj-secret-klucz-tutaj"
 ```
+
+**Dla lokalnego rozwoju możesz użyć SQLite** (zmień provider w `prisma/schema.prisma` na `"sqlite"` i użyj `DATABASE_URL="file:./dev.db"`), ale **na Vercel musisz użyć PostgreSQL**.
 
 3. Zainicjalizuj bazę danych:
 ```bash
@@ -90,6 +92,32 @@ Platforma jest w pełni responsywna i dostosowuje się do:
 - Panel admina jest chroniony middleware
 - Wszystkie API routes wymagają autoryzacji
 - Walidacja danych po stronie serwera
+
+## Deployment na Vercel
+
+1. **Utwórz bazę danych PostgreSQL:**
+   - W panelu Vercel: Storage → Create Database → Postgres
+   - Lub użyj zewnętrznego providera (Neon, Supabase, Railway)
+
+2. **Skonfiguruj zmienne środowiskowe w Vercel:**
+   - `DATABASE_URL` - connection string do PostgreSQL
+   - `NEXTAUTH_URL` - URL Twojej aplikacji (np. `https://twoja-app.vercel.app`)
+   - `NEXTAUTH_SECRET` - wygeneruj bezpieczny klucz (np. `openssl rand -base64 32`)
+
+3. **Wdróż aplikację:**
+   - Połącz repozytorium z Vercel
+   - Vercel automatycznie wykryje Next.js i uruchomi build
+   - `postinstall` script automatycznie wygeneruje Prisma Client
+
+4. **Uruchom migracje:**
+   ```bash
+   npx prisma migrate deploy
+   ```
+   Lub użyj Vercel CLI:
+   ```bash
+   vercel env pull
+   npx prisma migrate deploy
+   ```
 
 ## Licencja
 
