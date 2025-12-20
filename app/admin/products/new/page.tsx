@@ -2,11 +2,15 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { CldUploadWidget } from 'next-cloudinary'
+import { CldImage } from 'next-cloudinary'
+import { Upload, X } from 'lucide-react'
 
 export default function NewProductPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -15,7 +19,6 @@ export default function NewProductPage() {
     size: '',
     color: '',
     stock: '',
-    image: '',
   })
 
   const handleChange = (
@@ -42,6 +45,7 @@ export default function NewProductPage() {
           ...formData,
           price: parseFloat(formData.price),
           stock: parseInt(formData.stock) || 0,
+          image: imageUrl,
         }),
       })
 
@@ -162,19 +166,90 @@ export default function NewProductPage() {
             />
           </div>
 
+          {/* Upload zdjęcia */}
           <div className="md:col-span-2">
-            <label htmlFor="image" className="block text-sm font-medium text-gray-700 mb-2">
-              URL Obrazu
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Zdjęcie produktu
             </label>
-            <input
-              id="image"
-              name="image"
-              type="url"
-              value={formData.image}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
-              placeholder="https://example.com/image.jpg"
-            />
+            
+            {!imageUrl ? (
+              <CldUploadWidget
+                uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "product_images"}
+                onSuccess={(result: any) => {
+                  if (result?.info?.secure_url) {
+                    setImageUrl(result.info.secure_url)
+                  }
+                }}
+                onOpen={() => {
+                  // Pozwól na scrollowanie strony
+                  document.body.style.overflow = 'auto'
+                }}
+                onClose={() => {
+                  // Przywróć normalne zachowanie
+                  document.body.style.overflow = 'auto'
+                }}
+                options={{
+                  maxFiles: 1,
+                  sources: ['local', 'camera'],
+                  multiple: false,
+                }}
+              >
+                {({ open }) => {
+                  return (
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => open()}
+                        className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 transition flex items-center justify-center gap-2 text-gray-600 hover:text-blue-600 bg-white"
+                      >
+                        <Upload className="h-5 w-5" />
+                        <span>Kliknij, aby przesłać zdjęcie z komputera</span>
+                      </button>
+                      <p className="mt-2 text-sm text-gray-500 text-center">
+                        Lub użyj URL poniżej
+                      </p>
+                    </div>
+                  )
+                }}
+              </CldUploadWidget>
+            ) : (
+              <div className="relative">
+                <div className="relative w-full h-64 rounded-lg overflow-hidden border border-gray-300 bg-gray-100">
+                  <CldImage
+                    src={imageUrl}
+                    alt="Preview"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setImageUrl('')}
+                  className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition shadow-lg"
+                  title="Usuń zdjęcie"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            
+            {/* Alternatywa: URL */}
+            <div className="mt-4">
+              <label htmlFor="image-url" className="block text-sm font-medium text-gray-700 mb-2">
+                Lub wklej URL obrazu
+              </label>
+              <input
+                id="image-url"
+                type="url"
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setImageUrl(e.target.value)
+                  }
+                }}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
+                placeholder="https://example.com/image.jpg"
+              />
+            </div>
           </div>
 
           <div className="md:col-span-2">

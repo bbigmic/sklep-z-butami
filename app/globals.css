@@ -26,3 +26,23 @@ body {
   }
 }
 
+/* Naprawa scrollowania z Cloudinary modal */
+html {
+  overflow-y: auto !important;
+}
+
+body {
+  overflow-y: auto !important;
+}
+
+/* Cloudinary modal - pozwól na scrollowanie */
+#cld-upload-widget-overlay {
+  overflow-y: auto !important;
+}
+
+/* Upewnij się, że strona może scrollować nawet gdy modal jest otwarty */
+body.cld-upload-widget-open {
+  overflow-y: auto !important;
+  position: relative !important;
+}
+
